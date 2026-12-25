@@ -1,0 +1,51 @@
+:root {
+  /* SINGLA MARBLE HOUSE — Classy Ivory Marble, Heritage Red & Antique Gold-Yellow */
+  --bg-page: #faf7f1;
+  --bg-surface: #ffffff;
+  --bg-muted: #f4eee2;
+  --bg-sand: #eadfc8;
+  --bg-dark: #241616;
+
+  --text-primary: #241a17;
+  --text-secondary: #5a4c45;
+  --text-muted: #7f7067;
+  --text-inverse: #faf7f1;
+
+  --border-subtle: #e6dac8;
+  --border-strong: #d4c3a7;
+
+  /* Primary: Refined Heritage Showroom Crimson Red */
+  --accent: #8b1e24;
+  --accent-hover: #6e151a;
+  --accent-soft: #f9ecec;
+
+  /* Secondary: Warm Antique Gold / Marigold Yellow (matches shop exterior) */
+  --gold: #c99416;
+  --gold-bright: #e0b034;
+  --gold-soft: #fbf4dc;
+  --gold-border: #e5cf91;
+
+  --danger: #a32620;
+  --danger-soft: #faeae8;
+  --success: #2f6848;
+  --success-soft: #e9f3ed;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Radii & Elevation */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(36, 22, 22, 0.05);
+  --shadow-sm: 0 8px 22px rgba(36, 22, 22, 0.06);
+  --shadow-md: 0 16px 40px rgba(36, 22, 22, 0.11);
+
+  /* Layout */
+  --container-max: 1280px;
+  --header-height: 70px;
+  --tap-target: 44px;
+}
