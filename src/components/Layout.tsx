@@ -138,7 +138,7 @@ export function Layout({ children }: LayoutProps) {
 
       <footer className="site-footer">
         <div className="container footer-grid">
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
+          <div className="footer-brand">
             <BrandLogo variant="stacked" showTagline inverted />
             <span style={{ fontSize: '0.78rem', color: 'rgba(250, 247, 241, 0.72)' }}>
               &copy; {new Date().getFullYear()} Singla Marble House. All rights reserved.

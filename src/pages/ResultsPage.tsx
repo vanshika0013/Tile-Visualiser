@@ -29,7 +29,6 @@ export function ResultsPage() {
 
   const [viewMode, setViewMode] = useState<'compare' | 'zoom'>('compare');
   const [zoom, setZoom] = useState(1.25);
-  const [includeBrandStamp, setIncludeBrandStamp] = useState(true);
   const [savedState, setSavedState] = useState<'idle' | 'saved' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -56,7 +55,7 @@ export function ResultsPage() {
     const exportUrl = await exportWithBrandStamp(
       result.renderedDataUrl,
       metaLine,
-      includeBrandStamp,
+      true,
     );
     const safeName = `${result.tileName}-${result.roomName}`
       .toLowerCase()
@@ -70,7 +69,7 @@ export function ResultsPage() {
       const exportUrl = await exportWithBrandStamp(
         result.renderedDataUrl,
         metaLine,
-        includeBrandStamp,
+        true,
       );
       const file = dataUrlToFile(exportUrl, 'singla-marble-house-design.jpg');
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -238,16 +237,6 @@ export function ResultsPage() {
               </strong>
             </li>
           </ul>
-
-          <label className="watermark-toggle">
-            <span>Include Singla Marble House stamp on download</span>
-            <input
-              type="checkbox"
-              className="switch-input"
-              checked={includeBrandStamp}
-              onChange={(e) => setIncludeBrandStamp(e.target.checked)}
-            />
-          </label>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button type="button" className="btn btn-primary btn-full" onClick={handleDownload}>

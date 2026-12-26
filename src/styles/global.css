@@ -413,24 +413,39 @@ a {
 
 .footer-grid {
   display: grid;
-  gap: 24px;
+  gap: 28px;
   grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
 }
 
 @media (min-width: 640px) {
   .footer-grid {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
+    text-align: left;
   }
-}
-
-.footer-contact {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 0.88rem;
-  color: var(--text-secondary);
+  .footer-brand {
+    align-items: flex-start;
+  }
+  .footer-contact {
+    align-items: flex-start;
+  }
 }
 
 .footer-link {
@@ -2933,15 +2948,34 @@ a {
 
 .about-grid {
   display: grid;
-  gap: 28px;
+  gap: 24px;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
+}
+
+.about-brand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.about-copy-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
 }
 
 @media (min-width: 820px) {
   .about-grid {
     grid-template-columns: minmax(220px, 0.38fr) minmax(0, 1fr);
     gap: 48px;
+  }
+  .about-copy-col {
+    align-items: flex-start;
+    text-align: left;
   }
 }
 
@@ -3215,6 +3249,13 @@ a {
   flex-direction: column;
   gap: 8px;
   border-top: 3px solid var(--gold);
+}
+
+@media (max-width: 639px) {
+  .trust-card {
+    align-items: center;
+    text-align: center;
+  }
 }
 
 .gallery-grid {

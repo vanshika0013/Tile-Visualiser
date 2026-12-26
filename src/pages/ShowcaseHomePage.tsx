@@ -286,11 +286,11 @@ export function ShowcaseHomePage() {
       {/* Our Story */}
       <section className="about-section" style={{ marginTop: 0, background: 'var(--bg-page)', borderTop: 0 }}>
         <div className="container about-grid">
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14 }}>
+          <div className="about-brand-col">
             <BrandLogo variant="stacked" showTagline />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="about-copy-col">
             <span className="eyebrow">About Singla Marble House</span>
             <h2 className="display-title" style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.5rem)' }}>
               Helping Homes Choose with Confidence.
