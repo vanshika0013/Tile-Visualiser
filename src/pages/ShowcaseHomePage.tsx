@@ -87,41 +87,46 @@ export function ShowcaseHomePage() {
 
   useEffect(() => {
     let active = true;
-    (async () => {
-      for (const shot of SHOWCASE_SHOTS) {
-        const room = ROOM_TEMPLATES[shot.roomIndex];
-        const wallTile = SAMPLE_TILES[shot.wallTileIndex];
-        const floorTile = SAMPLE_TILES[shot.floorTileIndex];
-        try {
-          const out = await renderVisualization({
-            roomSrc: room.src,
-            wallTileSrc: wallTile.src,
-            floorTileSrc: floorTile.src,
-            planes: room.surfaces,
-            globalExcludePolygons: room.globalExcludePolygons || [],
-            settings: {
-              surfaceMode: shot.id === 'shot-bedroom' ? 'floor' : 'both',
-              pattern: shot.pattern,
-              tileWidthCm: shot.tileWidthCm,
-              tileHeightCm: shot.tileHeightCm,
-              groutWidthMm: 2,
-              groutColor: '#d9d2c7',
-              finish: 'satin',
-              shadowStrength: 0.9,
-              rotationDeg: 0,
-              useSeparateFloorTile: shot.wallTileIndex !== shot.floorTileIndex,
-            },
-            maxOutputWidth: 960,
-          });
+    // Defer home preview renders slightly so hero & navigation paint instantaneously first
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        for (const shot of SHOWCASE_SHOTS) {
           if (!active) return;
-          setRenderedShots((prev) => ({ ...prev, [shot.id]: out.dataUrl }));
-        } catch {
-          // Graceful fallback keeps the original crisp architectural room photo
+          const room = ROOM_TEMPLATES[shot.roomIndex];
+          const wallTile = SAMPLE_TILES[shot.wallTileIndex];
+          const floorTile = SAMPLE_TILES[shot.floorTileIndex];
+          try {
+            const out = await renderVisualization({
+              roomSrc: room.src,
+              wallTileSrc: wallTile.src,
+              floorTileSrc: floorTile.src,
+              planes: room.surfaces,
+              globalExcludePolygons: room.globalExcludePolygons || [],
+              settings: {
+                surfaceMode: shot.id === 'shot-bedroom' ? 'floor' : 'both',
+                pattern: shot.pattern,
+                tileWidthCm: shot.tileWidthCm,
+                tileHeightCm: shot.tileHeightCm,
+                groutWidthMm: 2,
+                groutColor: '#d9d2c7',
+                finish: 'satin',
+                shadowStrength: 0.9,
+                rotationDeg: 0,
+                useSeparateFloorTile: shot.wallTileIndex !== shot.floorTileIndex,
+              },
+              maxOutputWidth: 720,
+            });
+            if (!active) return;
+            setRenderedShots((prev) => ({ ...prev, [shot.id]: out.dataUrl }));
+          } catch {
+            // Graceful fallback keeps the original crisp architectural room photo
+          }
         }
-      }
-    })();
+      })();
+    }, 220);
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, []);
 

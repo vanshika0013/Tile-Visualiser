@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   Layers,
   Loader2,
+  MessageCircle,
   RotateCcw,
   UploadCloud,
 } from 'lucide-react';
@@ -33,6 +34,7 @@ import type {
 import { processUploadedImage, triggerDownload } from '../services/imageUtils';
 import { exportWithBrandStamp, renderVisualization } from '../services/renderEngine';
 import { saveDesign } from '../services/projectService';
+import { buildTileEnquiryUrl } from '../services/whatsapp';
 import { BrandLogo } from '../components/BrandLogo';
 import { ComparisonSlider } from '../components/ComparisonSlider';
 import { Room3DViewer } from '../components/Room3DViewer';
@@ -215,7 +217,12 @@ export function VisualizerStudioPage() {
               planes: room.surfaces,
               globalExcludePolygons: room.globalExcludePolygons || [],
               settings: { ...settings, surfaceMode: effectiveMode },
-              maxOutputWidth: selectedRoomFilter === 'all' ? 880 : 1120,
+              maxOutputWidth:
+                selectedRoomFilter === 'all'
+                  ? 640
+                  : typeof window !== 'undefined' && window.innerWidth < 640
+                    ? 780
+                    : 960,
             });
             if (renderRunRef.current !== runId) return;
             setRoomStates((prev) => ({
@@ -240,7 +247,7 @@ export function VisualizerStudioPage() {
           }
         }
       })();
-    }, 80);
+    }, 20);
 
     return () => {
       clearTimeout(timer);
@@ -820,7 +827,7 @@ export function VisualizerStudioPage() {
           margin: '24px 0 12px',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, maxWidth: '100%' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <h2 className="display-title" style={{ fontSize: 'clamp(1.45rem, 3vw, 2rem)' }}>
               Choose Room
@@ -831,7 +838,7 @@ export function VisualizerStudioPage() {
               </span>
             )}
           </div>
-          <div className="room3d-chips" role="tablist" aria-label="Choose room">
+          <div className="room3d-chips room-tabs-scroll" role="tablist" aria-label="Choose room">
             {ROOM_OPTIONS.map((opt) => (
               <button
                 key={opt.id}
@@ -1049,7 +1056,23 @@ export function VisualizerStudioPage() {
                       onClick={() => handleDownloadRoom(room)}
                     >
                       <Download size={14} />
+                      <span>Download</span>
                     </button>
+                    <a
+                      href={buildTileEnquiryUrl({
+                        tileName: mixWalls && activeTile ? `${activeTile.name} (Custom Mix)` : activeTile?.name || 'Tile',
+                        sizeLabel: `${settings.tileWidthCm}×${settings.tileHeightCm} cm`,
+                        finish: settings.finish,
+                        roomName: room.name,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-whatsapp btn-sm"
+                      aria-label={`Ask on WhatsApp about ${room.name}`}
+                    >
+                      <MessageCircle size={14} />
+                      <span>Ask WhatsApp</span>
+                    </a>
                     <Link
                       to="/results"
                       onClick={() => {

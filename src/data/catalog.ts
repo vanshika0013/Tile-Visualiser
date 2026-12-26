@@ -332,7 +332,7 @@ export const ROOM_TEMPLATES: RoomTemplate[] = [
           { x: 0.112, y: 0.562 },
         ],
         widthMeters: 3.6,
-        heightMeters: 1.8,
+        heightMeters: 1.5,
         lightingBlend: 0.86,
       },
       {

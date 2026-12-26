@@ -97,16 +97,33 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+// Lightweight bounded in-memory Blob cache so switching tiles, grout, pattern, or rooms
+// decodes instantly (~1ms) instead of re-downloading Supabase/room photos every render.
+const IMAGE_BLOB_CACHE_LIMIT = 40;
+const imageBlobCache = new Map<string, Blob>();
+
 export async function srcToImageBitmap(src: string): Promise<ImageBitmap> {
   if (src.startsWith('data:')) {
     const img = await loadImage(src);
     return createImageBitmap(img);
+  }
+  const cached = imageBlobCache.get(src);
+  if (cached) {
+    // Touch entry for LRU freshness
+    imageBlobCache.delete(src);
+    imageBlobCache.set(src, cached);
+    return createImageBitmap(cached);
   }
   const res = await fetch(src);
   if (!res.ok) {
     throw new Error(`Could not load image (${res.status}).`);
   }
   const blob = await res.blob();
+  if (imageBlobCache.size >= IMAGE_BLOB_CACHE_LIMIT) {
+    const oldestKey = imageBlobCache.keys().next().value;
+    if (oldestKey) imageBlobCache.delete(oldestKey);
+  }
+  imageBlobCache.set(src, blob);
   return createImageBitmap(blob);
 }
 

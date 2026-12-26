@@ -90,6 +90,30 @@ function pointInPolygon(x: number, y: number, poly: Point2D[]): boolean {
   return inside;
 }
 
+interface BBoxPoly {
+  poly: Point2D[];
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+function toBBoxPoly(poly: Point2D[]): BBoxPoly {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const px = poly[i].x;
+    const py = poly[i].y;
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (py < minY) minY = py;
+    if (py > maxY) maxY = py;
+  }
+  return { poly, minX, maxX, minY, maxY };
+}
+
 function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
   const num = parseInt(clean.length === 3 ? clean.replace(/(.)/g, '$1$1') : clean, 16);
@@ -228,7 +252,10 @@ function mapPatternCell(
   const u = cellX / tw;
   const v = cellY / th;
 
-  const hash = Math.abs(Math.sin(colIdx * 12.9898 + rowIdx * 78.233) * 43758.5453) % 1;
+  // Fast integer hash avoids calling Math.sin() millions of times per render
+  let h = (Math.imul(colIdx, 374761393) + Math.imul(rowIdx, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  const hash = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   return {
     isGrout,
     u,
@@ -356,8 +383,8 @@ ctxSelf.onmessage = async (event: MessageEvent<WorkerRenderRequest>) => {
 
     const groutRgb = hexToRgb(settings.groutColor);
 
-    const scaledGlobalExclusions: Point2D[][] = globalExcludePolygons.map((poly) =>
-      poly.map((p) => ({ x: p.x * width, y: p.y * height })),
+    const scaledGlobalExclusions: BBoxPoly[] = globalExcludePolygons.map((poly) =>
+      toBBoxPoly(poly.map((p) => ({ x: p.x * width, y: p.y * height }))),
     );
 
     // Painter's algorithm: always render walls FIRST and floor LAST so baseboard lines stay razor sharp!
@@ -393,9 +420,9 @@ ctxSelf.onmessage = async (event: MessageEvent<WorkerRenderRequest>) => {
       const Hinv = computeInverseHomography(quadPx);
       if (!Hinv) continue;
 
-      const planeExclusions: Point2D[][] = [
+      const planeExclusions: BBoxPoly[] = [
         ...(plane.excludePolygons || []).map((poly) =>
-          poly.map((pt) => ({ x: pt.x * width, y: pt.y * height })),
+          toBBoxPoly(poly.map((pt) => ({ x: pt.x * width, y: pt.y * height }))),
         ),
         ...scaledGlobalExclusions,
       ];
@@ -451,7 +478,9 @@ ctxSelf.onmessage = async (event: MessageEvent<WorkerRenderRequest>) => {
 
           let excluded = false;
           for (let e = 0; e < planeExclusions.length; e++) {
-            if (pointInPolygon(x, y, planeExclusions[e])) {
+            const ex = planeExclusions[e];
+            if (x < ex.minX || x > ex.maxX || y < ex.minY || y > ex.maxY) continue;
+            if (pointInPolygon(x, y, ex.poly)) {
               excluded = true;
               break;
             }
