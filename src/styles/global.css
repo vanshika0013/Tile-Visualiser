@@ -1277,6 +1277,35 @@ a {
   text-align: center;
 }
 
+.smh-logo-full-img {
+  width: min(270px, 76vw);
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.smh-logo-emblem-nav {
+  height: 38px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.smh-logo-emblem-badge {
+  height: 22px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+@media (max-width: 374px) {
+  .smh-logo-emblem-nav {
+    height: 32px;
+  }
+}
+
 .smh-logo-badge {
   gap: 7px;
   padding: 5px 10px;

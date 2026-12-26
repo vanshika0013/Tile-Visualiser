@@ -277,15 +277,29 @@ export async function exportWithBrandStamp(
   const topLineY = barY + stripHeight * 0.38;
   const subLineY = barY + stripHeight * 0.7;
 
+  // Draw official SINGLA MARBLE HOUSE house emblem in the dark footer bar (graceful fallback if unavailable)
+  let textStartX = padX;
+  try {
+    const logoBmp = await srcToImageBitmap('/assets/logo-smh-emblem-dark.png');
+    const logoH = Math.round(stripHeight * 0.66);
+    const logoW = Math.round((logoBmp.width / Math.max(1, logoBmp.height)) * logoH);
+    const logoY = barY + Math.round((stripHeight - logoH) / 2);
+    ctx.drawImage(logoBmp, padX, logoY, logoW, logoH);
+    logoBmp.close();
+    textStartX = padX + logoW + Math.max(10, Math.round(stripHeight * 0.18));
+  } catch {
+    // Keep text-only stamp if emblem fails to load
+  }
+
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#faf7f1';
   ctx.font = `800 ${brandSize}px Inter, system-ui, sans-serif`;
-  ctx.fillText('SINGLA MARBLE HOUSE', padX, topLineY);
+  ctx.fillText('SINGLA MARBLE HOUSE', textStartX, topLineY);
 
   ctx.fillStyle = '#e8bd4c';
   ctx.font = `600 ${smallSize}px Inter, system-ui, sans-serif`;
-  ctx.fillText('9416156375 (Vikas Singla) · Near Railway Road, Barara', padX, subLineY);
+  ctx.fillText('9416156375 (Vikas Singla) · Near Railway Road, Barara', textStartX, subLineY);
 
   ctx.fillStyle = 'rgba(250, 247, 241, 0.85)';
   ctx.font = `500 ${smallSize}px Inter, system-ui, sans-serif`;
