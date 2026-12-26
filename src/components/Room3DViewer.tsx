@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Move, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowLeft, Maximize2, Move, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { RenderSettings } from '../types';
 
 interface Room3DViewerProps {
@@ -169,6 +169,21 @@ export function Room3DViewer({
   const [pitch, setPitch] = useState(-6);
   const [zoom, setZoom] = useState(1);
   const [showFixtures, setShowFixtures] = useState(true);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+
+  useEffect(() => {
+    if (!isFullScreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullScreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullScreen]);
 
   useEffect(() => {
     if (selectedRoomId && selectedRoomId in ROOM_PRESETS) {
@@ -264,7 +279,7 @@ export function Room3DViewer({
 
   const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     e.preventDefault();
-    setZoom((z) => Math.max(0.65, Math.min(1.65, Number((z - e.deltaY * 0.0008).toFixed(2)))));
+    setZoom((z) => Math.max(0.65, Math.min(2.4, Number((z - e.deltaY * 0.001).toFixed(2)))));
   };
 
   const resetView = () => {
@@ -278,7 +293,23 @@ export function Room3DViewer({
   const halfD = room.d / 2;
 
   return (
-    <div className="room3d-wrap">
+    <div className={`room3d-wrap${isFullScreen ? ' is-fullscreen' : ''}`}>
+      {isFullScreen && (
+        <div className="room3d-fs-header">
+          <button
+            type="button"
+            className="fs-back-btn"
+            onClick={() => setIsFullScreen(false)}
+            aria-label="Exit full screen 3D view"
+          >
+            <ArrowLeft size={18} />
+            <span>Back</span>
+          </button>
+          <span className="room3d-fs-title">3D View — {room.label}</span>
+          <span style={{ width: 68 }} aria-hidden="true" />
+        </div>
+      )}
+
       {/* 3D Interactive Viewport */}
       <div
         className="room3d-stage"
@@ -424,12 +455,28 @@ export function Room3DViewer({
           <Move size={13} /> Drag to look around
         </div>
 
-        <div className="stage-zoom-controls">
+        {!isFullScreen && (
+          <button
+            type="button"
+            className="stage-fs-btn"
+            aria-label="Open 3D view in full screen"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setIsFullScreen(true)}
+          >
+            <Maximize2 size={15} />
+            <span>Full Screen</span>
+          </button>
+        )}
+
+        <div
+          className="stage-zoom-controls"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
           <button
             type="button"
             className="zoom-icon-btn"
             aria-label="Zoom out"
-            onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.15).toFixed(2))))}
+            onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.2).toFixed(2))))}
           >
             <ZoomOut size={16} />
           </button>
@@ -438,7 +485,7 @@ export function Room3DViewer({
             type="button"
             className="zoom-icon-btn"
             aria-label="Zoom in"
-            onClick={() => setZoom((z) => Math.min(1.65, Number((z + 0.15).toFixed(2))))}
+            onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.2).toFixed(2))))}
           >
             <ZoomIn size={16} />
           </button>
