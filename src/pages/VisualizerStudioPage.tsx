@@ -8,11 +8,11 @@ import {
   Camera,
   Check,
   Download,
-  ExternalLink,
   Grid2X2,
   Image as ImageIcon,
   Layers,
   Loader2,
+  Maximize2,
   MessageCircle,
   RotateCcw,
   UploadCloud,
@@ -39,6 +39,7 @@ import { BrandLogo } from '../components/BrandLogo';
 import { ComparisonSlider } from '../components/ComparisonSlider';
 import { Room3DViewer } from '../components/Room3DViewer';
 import { TilePickerDrawer } from '../components/TilePickerDrawer';
+import { FullScreenPreviewModal } from '../components/FullScreenPreviewModal';
 
 type PickerTarget =
   | null
@@ -83,7 +84,6 @@ export function VisualizerStudioPage() {
     setSurfaceTileIds,
     settings,
     setSettings,
-    setLatestResultInMemory,
   } = useWorkspace();
 
   const initialRoomParam = searchParams.get('room');
@@ -95,6 +95,7 @@ export function VisualizerStudioPage() {
 
   const [selectedRoomFilter, setSelectedRoomFilter] = useState<string>(validInitialRoom);
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
+  const [fullScreenRoomId, setFullScreenRoomId] = useState<string | null>(null);
   const [recentTileIds, setRecentTileIds] = useState<string[]>([]);
 
   const [uploading, setUploading] = useState(false);
@@ -1001,13 +1002,25 @@ export function VisualizerStudioPage() {
               <article key={room.id} className="card showcase-room-card">
                 <div style={{ position: 'relative' }}>
                   {st?.status === 'done' && st.dataUrl ? (
-                    <ComparisonSlider
-                      beforeSrc={room.src}
-                      afterSrc={st.dataUrl}
-                      beforeLabel="Original"
-                      afterLabel={room.category.charAt(0).toUpperCase() + room.category.slice(1)}
-                      initialPosition={58}
-                    />
+                    <>
+                      <ComparisonSlider
+                        beforeSrc={room.src}
+                        afterSrc={st.dataUrl}
+                        beforeLabel="Original"
+                        afterLabel={room.category.charAt(0).toUpperCase() + room.category.slice(1)}
+                        initialPosition={58}
+                      />
+                      <button
+                        type="button"
+                        className="stage-fs-btn"
+                        aria-label={`Open ${room.name} in full screen`}
+                        title="Full screen"
+                        onClick={() => setFullScreenRoomId(room.id)}
+                      >
+                        <Maximize2 size={15} />
+                        <span>Full Screen</span>
+                      </button>
+                    </>
                   ) : (
                     <div className="stage-viewport">
                       <img src={room.src} alt={room.name} className="stage-img" />
@@ -1073,22 +1086,15 @@ export function VisualizerStudioPage() {
                       <MessageCircle size={14} />
                       <span>Ask WhatsApp</span>
                     </a>
-                    <Link
-                      to="/results"
-                      onClick={() => {
-                        const res = buildResultObj(room);
-                        if (res) setLatestResultInMemory(res);
-                      }}
-                      state={{ result: buildResultObj(room) }}
+                    <button
+                      type="button"
                       className="btn btn-primary btn-sm"
-                      style={{
-                        pointerEvents: st?.status === 'done' ? 'auto' : 'none',
-                        opacity: st?.status === 'done' ? 1 : 0.5,
-                      }}
-                      aria-label={`Zoom and inspect ${room.name}`}
+                      disabled={st?.status !== 'done'}
+                      aria-label={`Open full screen zoom for ${room.name}`}
+                      onClick={() => setFullScreenRoomId(room.id)}
                     >
-                      <ExternalLink size={14} /> Zoom
-                    </Link>
+                      <Maximize2 size={14} /> Zoom
+                    </button>
                   </div>
                 </div>
               </article>
@@ -1108,6 +1114,38 @@ export function VisualizerStudioPage() {
         uploading={uploading}
         onClose={() => setPickerTarget(null)}
       />
+
+      {(() => {
+        const fsRoom = fullScreenRoomId
+          ? ROOM_TEMPLATES.find((r) => r.id === fullScreenRoomId) || null
+          : null;
+        const fsState = fsRoom ? roomStates[fsRoom.id] : undefined;
+        return (
+          <FullScreenPreviewModal
+            open={Boolean(fsRoom && fsState?.status === 'done' && fsState.dataUrl)}
+            title={fsRoom?.name || ''}
+            beforeSrc={fsRoom?.src || ''}
+            afterSrc={fsState?.dataUrl || ''}
+            isSaved={fsRoom ? Boolean(savedIds[fsRoom.id]) : false}
+            onSave={fsRoom ? () => void handleSaveRoom(fsRoom) : undefined}
+            onDownload={fsRoom ? () => void handleDownloadRoom(fsRoom) : undefined}
+            whatsappUrl={
+              fsRoom
+                ? buildTileEnquiryUrl({
+                    tileName:
+                      mixWalls && activeTile
+                        ? `${activeTile.name} (Custom Mix)`
+                        : activeTile?.name || 'Tile',
+                    sizeLabel: `${settings.tileWidthCm}×${settings.tileHeightCm} cm`,
+                    finish: settings.finish,
+                    roomName: fsRoom.name,
+                  })
+                : undefined
+            }
+            onClose={() => setFullScreenRoomId(null)}
+          />
+        );
+      })()}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   Check,
   Download,
   ExternalLink,
+  Maximize2,
   MessageCircle,
   RefreshCw,
   Share2,
@@ -19,6 +20,7 @@ import { exportWithBrandStamp } from '../services/renderEngine';
 import { dataUrlToFile, triggerDownload } from '../services/imageUtils';
 import { buildTileEnquiryUrl } from '../services/whatsapp';
 import { ComparisonSlider } from '../components/ComparisonSlider';
+import { FullScreenPreviewModal } from '../components/FullScreenPreviewModal';
 import { BrandLogo } from '../components/BrandLogo';
 
 export function ResultsPage() {
@@ -29,6 +31,7 @@ export function ResultsPage() {
 
   const [viewMode, setViewMode] = useState<'compare' | 'zoom'>('compare');
   const [zoom, setZoom] = useState(1.25);
+  const [fullScreenOpen, setFullScreenOpen] = useState(false);
   const [savedState, setSavedState] = useState<'idle' | 'saved' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -133,6 +136,14 @@ export function ResultsPage() {
             onClick={() => setViewMode('zoom')}
           >
             Zoom Inspect
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            onClick={() => setFullScreenOpen(true)}
+          >
+            <Maximize2 size={14} />
+            Full Screen
           </button>
         </div>
       </div>
@@ -287,6 +298,23 @@ export function ResultsPage() {
           )}
         </aside>
       </div>
+
+      <FullScreenPreviewModal
+        open={fullScreenOpen}
+        title={`${result.roomName} — ${result.tileName}`}
+        beforeSrc={result.originalRoomSrc}
+        afterSrc={result.renderedDataUrl}
+        isSaved={savedState === 'saved'}
+        onSave={() => void handleSave()}
+        onDownload={() => void handleDownload()}
+        whatsappUrl={buildTileEnquiryUrl({
+          tileName: result.tileName,
+          sizeLabel: `${result.settings.tileWidthCm}×${result.settings.tileHeightCm} cm`,
+          finish: result.settings.finish,
+          roomName: result.roomName,
+        })}
+        onClose={() => setFullScreenOpen(false)}
+      />
     </div>
   );
 }

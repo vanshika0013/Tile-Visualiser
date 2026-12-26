@@ -16,13 +16,15 @@ export function BrandLogo({
   className = '',
 }: BrandLogoProps) {
   if (variant === 'stacked') {
+    // On dark surfaces (footer), mount the crisp crimson/gold official crest on a classy ivory plaque
+    // so every marble vein & thin tagline letter stays razor sharp with zero dark-background halo.
     return (
       <div
-        className={`smh-logo smh-logo-stacked ${className}`}
+        className={`smh-logo smh-logo-stacked${inverted ? ' smh-logo-plaque' : ''} ${className}`}
         aria-label="SINGLA MARBLE HOUSE"
       >
         <img
-          src={inverted ? '/assets/logo-smh-full-dark.png' : '/assets/logo-smh-full.png'}
+          src="/assets/logo-smh-full.png"
           alt="SINGLA MARBLE HOUSE — Tiles • Marble • Elegance"
           className="smh-logo-full-img"
           draggable={false}
